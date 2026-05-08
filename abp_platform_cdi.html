@@ -1,0 +1,485 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.screen{display:none;padding:1.5rem 0}
+.screen.active{display:block}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-primary);font-size:14px;cursor:pointer;transition:background 0.15s}
+.btn:hover{background:var(--color-background-secondary)}
+.btn.primary{background:#1D9E75;border-color:#1D9E75;color:#fff}
+.btn.primary:hover{background:#0F6E56}
+.btn.danger{background:transparent;border-color:var(--color-border-danger);color:var(--color-text-danger)}
+.btn.sm{padding:5px 12px;font-size:13px}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.badge.teal{background:#E1F5EE;color:#0F6E56}
+.badge.amber{background:#FAEEDA;color:#854F0B}
+.badge.blue{background:#E6F1FB;color:#185FA5}
+.badge.gray{background:#F1EFE8;color:#5F5E5A}
+.badge.green{background:#EAF3DE;color:#3B6D11}
+.badge.red{background:#FCEBEB;color:#A32D2D}
+label{font-size:13px;color:var(--color-text-secondary);display:block;margin-bottom:4px}
+input,textarea,select{width:100%;padding:8px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:14px;font-family:var(--font-sans)}
+textarea{resize:vertical;min-height:80px}
+.step-bar{display:flex;gap:0;margin-bottom:1.5rem;border-radius:var(--border-radius-md);overflow:hidden;border:0.5px solid var(--color-border-tertiary)}
+.step-bar-item{flex:1;padding:8px 4px;font-size:11px;text-align:center;cursor:pointer;color:var(--color-text-secondary);background:var(--color-background-secondary);border-right:0.5px solid var(--color-border-tertiary);transition:background 0.15s}
+.step-bar-item:last-child{border-right:none}
+.step-bar-item.done{background:#E1F5EE;color:#0F6E56}
+.step-bar-item.active{background:#1D9E75;color:#fff;font-weight:500}
+.avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;flex-shrink:0}
+.divider{height:0.5px;background:var(--color-border-tertiary);margin:1rem 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tag-input-wrap{display:flex;gap:6px;flex-wrap:wrap;padding:6px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);min-height:42px;cursor:text}
+.nav-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:0.5px solid var(--color-border-tertiary)}
+.tabs{display:flex;gap:4px;background:var(--color-background-secondary);padding:4px;border-radius:var(--border-radius-md)}
+.tab{padding:6px 14px;border-radius:6px;font-size:13px;cursor:pointer;color:var(--color-text-secondary);border:none;background:transparent}
+.tab.active{background:var(--color-background-primary);color:var(--color-text-primary);border:0.5px solid var(--color-border-tertiary)}
+.progress-bar-wrap{background:var(--color-background-secondary);border-radius:20px;height:6px;overflow:hidden;margin-top:6px}
+.progress-bar{height:100%;background:#1D9E75;border-radius:20px;transition:width 0.3s}
+.msg{padding:10px 14px;border-radius:var(--border-radius-md);font-size:13px;margin:8px 0}
+.msg.info{background:#E6F1FB;color:#185FA5}
+.msg.success{background:#EAF3DE;color:#3B6D11}
+.msg.warn{background:#FAEEDA;color:#854F0B}
+</style>
+
+<h2 class="sr-only">Plataforma ABP del CDI CECAR — registro de grupos y seguimiento de pasos del proyecto</h2>
+
+<div id="app" style="max-width:720px;margin:0 auto">
+
+<div class="nav-bar">
+  <div style="display:flex;align-items:center;gap:10px">
+    <span style="font-weight:500;font-size:16px;color:var(--color-text-primary)">ABP · CDI CECAR</span>
+    <span class="badge teal" id="mode-badge">Estudiante</span>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <span id="user-label" style="font-size:13px;color:var(--color-text-secondary)"></span>
+    <button class="btn sm" id="btn-switch-mode" onclick="switchMode()"><i class="ti ti-switch-horizontal" aria-hidden="true"></i> Modo docente</button>
+    <button class="btn sm" id="btn-logout" onclick="logout()" style="display:none"><i class="ti ti-logout" aria-hidden="true"></i> Salir</button>
+  </div>
+</div>
+
+<div id="screen-home" class="screen active">
+  <p style="font-size:15px;color:var(--color-text-secondary);margin-bottom:1.5rem">Selecciona tu rol para continuar.</p>
+  <div class="grid2">
+    <div class="card" style="cursor:pointer;border:0.5px solid var(--color-border-tertiary)" onclick="showScreen('screen-student-login')">
+      <i class="ti ti-users" style="font-size:28px;color:#1D9E75" aria-hidden="true"></i>
+      <p style="font-weight:500;margin-top:10px">Soy estudiante</p>
+      <p style="font-size:13px;color:var(--color-text-secondary);margin-top:4px">Únete o crea tu grupo y trabaja en el proyecto ABP</p>
+    </div>
+    <div class="card" style="cursor:pointer" onclick="showScreen('screen-teacher-login')">
+      <i class="ti ti-chalkboard" style="font-size:28px;color:#185FA5" aria-hidden="true"></i>
+      <p style="font-weight:500;margin-top:10px">Soy docente</p>
+      <p style="font-size:13px;color:var(--color-text-secondary);margin-top:4px">Supervisa el avance de todos los grupos</p>
+    </div>
+  </div>
+</div>
+
+<div id="screen-student-login" class="screen">
+  <button class="btn sm" style="margin-bottom:1rem" onclick="showScreen('screen-home')"><i class="ti ti-arrow-left"></i> Atrás</button>
+  <div class="card" style="max-width:400px">
+    <p style="font-weight:500;margin-bottom:1rem">Ingresa como estudiante</p>
+    <label>Tu nombre completo</label>
+    <input id="sl-name" type="text" placeholder="Ej. María Pérez" style="margin-bottom:10px">
+    <label>Código de estudiante</label>
+    <input id="sl-code" type="text" placeholder="Ej. 2024001" style="margin-bottom:16px">
+    <button class="btn primary" onclick="studentLogin()" style="width:100%">Continuar <i class="ti ti-arrow-right"></i></button>
+  </div>
+</div>
+
+<div id="screen-teacher-login" class="screen">
+  <button class="btn sm" style="margin-bottom:1rem" onclick="showScreen('screen-home')"><i class="ti ti-arrow-left"></i> Atrás</button>
+  <div class="card" style="max-width:400px">
+    <p style="font-weight:500;margin-bottom:1rem">Acceso docente</p>
+    <label>Clave de acceso</label>
+    <input id="tl-pass" type="password" placeholder="Contraseña" style="margin-bottom:16px">
+    <button class="btn primary" onclick="teacherLogin()" style="width:100%">Entrar <i class="ti ti-arrow-right"></i></button>
+    <p style="font-size:12px;color:var(--color-text-tertiary);margin-top:8px">Clave por defecto: <strong>cdi2025</strong></p>
+  </div>
+</div>
+
+<div id="screen-student-hub" class="screen">
+  <div id="no-group-view">
+    <p style="color:var(--color-text-secondary);margin-bottom:1.5rem;font-size:14px">Aún no perteneces a un grupo. Crea uno nuevo o únete con el código de un compañero.</p>
+    <div class="grid2" style="margin-bottom:1rem">
+      <div class="card">
+        <p style="font-weight:500;margin-bottom:10px"><i class="ti ti-plus" aria-hidden="true"></i> Crear grupo</p>
+        <label>Nombre del grupo</label>
+        <input id="new-group-name" type="text" placeholder="Ej. The Innovators" style="margin-bottom:10px">
+        <label>Tema del proyecto</label>
+        <input id="new-group-topic" type="text" placeholder="Ej. Climate change in the Caribbean" style="margin-bottom:14px">
+        <button class="btn primary" onclick="createGroup()" style="width:100%">Crear</button>
+      </div>
+      <div class="card">
+        <p style="font-weight:500;margin-bottom:10px"><i class="ti ti-door-enter" aria-hidden="true"></i> Unirse a grupo</p>
+        <label>Código del grupo</label>
+        <input id="join-code" type="text" placeholder="Código de 6 dígitos" style="margin-bottom:14px">
+        <button class="btn primary" onclick="joinGroup()" style="width:100%">Unirse</button>
+        <p style="font-size:12px;color:var(--color-text-tertiary);margin-top:8px">Pide el código al compañero que creó el grupo.</p>
+      </div>
+    </div>
+    <div id="available-groups-section">
+      <p style="font-weight:500;font-size:14px;margin-bottom:8px">Grupos disponibles (menos de 4 integrantes)</p>
+      <div id="available-groups-list"></div>
+    </div>
+  </div>
+  <div id="group-view" style="display:none">
+    <div class="card" style="margin-bottom:1rem">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <p style="font-weight:500;font-size:16px" id="gv-name"></p>
+          <p style="font-size:13px;color:var(--color-text-secondary);margin-top:2px" id="gv-topic"></p>
+        </div>
+        <div style="text-align:right">
+          <span class="badge blue" id="gv-code"></span>
+          <p style="font-size:11px;color:var(--color-text-tertiary);margin-top:4px">Comparte este código</p>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:8px">Integrantes (<span id="gv-count">0</span>/4)</p>
+      <div id="gv-members" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    </div>
+    <div class="card">
+      <p style="font-weight:500;margin-bottom:1rem">Progreso del proyecto</p>
+      <div id="abp-steps-bar" class="step-bar"></div>
+      <div id="abp-step-content"></div>
+    </div>
+  </div>
+</div>
+
+<div id="screen-teacher" class="screen">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+    <p style="font-weight:500;font-size:16px">Panel del docente</p>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span id="t-stats" style="font-size:13px;color:var(--color-text-secondary)"></span>
+    </div>
+  </div>
+  <div class="grid3" style="margin-bottom:1.5rem" id="t-summary-cards"></div>
+  <div id="t-groups-list"></div>
+</div>
+
+</div>
+
+<script>
+const STEPS = [
+  {key:'brainstorm',label:'Brainstorm',desc:'Lluvia de ideas: ¿De qué tratará el proyecto? Elige el tema más viable.',fields:[{k:'ideas',l:'Ideas generadas (una por línea)',type:'textarea'},{k:'chosen',l:'Tema elegido',type:'text'}]},
+  {key:'content1',label:'Content #1',desc:'Pregunta orientadora: ¿De qué vamos a hablar? ¿De qué trata el tema?',fields:[{k:'q1',l:'¿De qué trata el tema?',type:'textarea'},{k:'q2',l:'¿Qué ya sabemos?',type:'textarea'}]},
+  {key:'content2',label:'Content #2',desc:'¿Cuál es la finalidad? ¿Por qué es relevante? ¿Qué impacto tiene en la sociedad?',fields:[{k:'purpose',l:'Finalidad del tema',type:'textarea'},{k:'impact',l:'Impacto en la sociedad',type:'textarea'}]},
+  {key:'infography',label:'Infografía',desc:'Diseña y sube tu infografía con los puntos principales del proyecto.',fields:[{k:'structure',l:'Estructura de la infografía (describe los bloques)',type:'textarea'},{k:'link',l:'Enlace a la infografía (Drive, Canva, etc.)',type:'text'}]},
+  {key:'preview',label:'Preview',desc:'Presentación de prueba ante el docente y compañeros. Registra el feedback recibido.',fields:[{k:'feedback',l:'Feedback del docente/compañeros',type:'textarea'},{k:'improvements',l:'Mejoras a implementar',type:'textarea'}]},
+  {key:'final',label:'Final Product',desc:'Presentación final ante una audiencia externa. Registra reflexiones y autoevaluación.',fields:[{k:'reflection',l:'Reflexión del grupo',type:'textarea'},{k:'selfeval',l:'Autoevaluación (fortalezas y debilidades)',type:'textarea'}]}
+];
+
+const TEACHER_PASS = 'cdi2025';
+const COLORS_BG = ['#E1F5EE','#E6F1FB','#FAEEDA','#FBEAF0','#EAF3DE','#FAECE7','#EEEDFE'];
+const COLORS_FG = ['#0F6E56','#185FA5','#854F0B','#993556','#3B6D11','#993C1D','#3C3489'];
+
+let state = {
+  currentUser: null,
+  role: null,
+  groups: {},
+  studentMap: {}
+};
+
+function load(){
+  try{const s=localStorage.getItem('abp_state_v2');if(s)state=JSON.parse(s);}catch(e){}
+}
+function save(){
+  try{localStorage.setItem('abp_state_v2',JSON.stringify(state));}catch(e){}
+}
+
+load();
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function switchMode(){
+  if(state.role==='teacher'){showScreen('screen-teacher');return;}
+  showScreen('screen-home');
+}
+
+function logout(){
+  state.currentUser=null;state.role=null;save();
+  document.getElementById('user-label').textContent='';
+  document.getElementById('btn-logout').style.display='none';
+  document.getElementById('btn-switch-mode').style.display='';
+  document.getElementById('mode-badge').textContent='Estudiante';
+  document.getElementById('mode-badge').className='badge teal';
+  showScreen('screen-home');
+}
+
+function studentLogin(){
+  const name=document.getElementById('sl-name').value.trim();
+  const code=document.getElementById('sl-code').value.trim();
+  if(!name||!code){alert('Completa tu nombre y código.');return;}
+  state.currentUser={name,code};
+  state.role='student';
+  state.studentMap[code]=name;
+  save();
+  document.getElementById('user-label').textContent=name;
+  document.getElementById('btn-logout').style.display='';
+  document.getElementById('btn-switch-mode').style.display='none';
+  document.getElementById('mode-badge').textContent='Estudiante';
+  document.getElementById('mode-badge').className='badge teal';
+  renderStudentHub();
+  showScreen('screen-student-hub');
+}
+
+function teacherLogin(){
+  const pass=document.getElementById('tl-pass').value;
+  if(pass!==TEACHER_PASS){alert('Clave incorrecta.');return;}
+  state.role='teacher';
+  save();
+  document.getElementById('mode-badge').textContent='Docente';
+  document.getElementById('mode-badge').className='badge blue';
+  document.getElementById('btn-logout').style.display='';
+  document.getElementById('btn-switch-mode').style.display='none';
+  document.getElementById('user-label').textContent='Prof.';
+  renderTeacher();
+  showScreen('screen-teacher');
+}
+
+function genCode(){return Math.random().toString(36).substr(2,6).toUpperCase();}
+
+function createGroup(){
+  const name=document.getElementById('new-group-name').value.trim();
+  const topic=document.getElementById('new-group-topic').value.trim();
+  if(!name||!topic){alert('Escribe el nombre y tema del grupo.');return;}
+  const code=genCode();
+  state.groups[code]={
+    code,name,topic,
+    members:[state.currentUser.code],
+    steps:{},
+    createdAt:Date.now()
+  };
+  state.currentUser.groupCode=code;
+  save();
+  renderStudentHub();
+}
+
+function joinGroup(){
+  const code=document.getElementById('join-code').value.trim().toUpperCase();
+  const g=state.groups[code];
+  if(!g){alert('Código no encontrado.');return;}
+  if(g.members.length>=4){alert('Este grupo ya tiene 4 integrantes.');return;}
+  if(g.members.includes(state.currentUser.code)){alert('Ya eres miembro de este grupo.');return;}
+  g.members.push(state.currentUser.code);
+  state.currentUser.groupCode=code;
+  save();
+  renderStudentHub();
+}
+
+function joinGroupByCode(code){
+  const g=state.groups[code];
+  if(!g||g.members.length>=4)return;
+  if(g.members.includes(state.currentUser.code))return;
+  g.members.push(state.currentUser.code);
+  state.currentUser.groupCode=code;
+  save();
+  renderStudentHub();
+}
+
+function renderStudentHub(){
+  const cu=state.currentUser;
+  const groupCode=cu.groupCode;
+  const g=groupCode?state.groups[groupCode]:null;
+  const noG=document.getElementById('no-group-view');
+  const gV=document.getElementById('group-view');
+  if(!g||!g.members.includes(cu.code)){
+    cu.groupCode=null;save();
+    noG.style.display='';gV.style.display='none';
+    renderAvailableGroups();
+  } else {
+    noG.style.display='none';gV.style.display='';
+    renderGroupView(g);
+  }
+}
+
+function renderAvailableGroups(){
+  const list=document.getElementById('available-groups-list');
+  const open=Object.values(state.groups).filter(g=>g.members.length<4);
+  if(!open.length){list.innerHTML='<p style="font-size:13px;color:var(--color-text-secondary)">No hay grupos disponibles aún.</p>';return;}
+  list.innerHTML=open.map(g=>`
+    <div class="card" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <p style="font-weight:500;font-size:14px">${esc(g.name)}</p>
+        <p style="font-size:12px;color:var(--color-text-secondary)">${esc(g.topic)} · ${g.members.length}/4 integrantes</p>
+      </div>
+      <button class="btn sm primary" onclick="joinGroupByCode('${g.code}')">Unirse</button>
+    </div>
+  `).join('');
+}
+
+function renderGroupView(g){
+  document.getElementById('gv-name').textContent=g.name;
+  document.getElementById('gv-topic').textContent=g.topic;
+  document.getElementById('gv-code').textContent='Código: '+g.code;
+  document.getElementById('gv-count').textContent=g.members.length;
+  const membersEl=document.getElementById('gv-members');
+  membersEl.innerHTML=g.members.map((code,i)=>{
+    const n=state.studentMap[code]||code;
+    const initials=n.split(' ').map(w=>w[0]).join('').substr(0,2).toUpperCase();
+    return `<div style="display:flex;align-items:center;gap:6px;background:var(--color-background-secondary);padding:6px 10px;border-radius:20px">
+      <div class="avatar" style="width:28px;height:28px;font-size:11px;background:${COLORS_BG[i%7]};color:${COLORS_FG[i%7]}">${initials}</div>
+      <span style="font-size:13px">${esc(n)}</span>
+    </div>`;
+  }).join('');
+  renderABPSteps(g);
+}
+
+function renderABPSteps(g){
+  const bar=document.getElementById('abp-steps-bar');
+  const content=document.getElementById('abp-step-content');
+  let activeStep=0;
+  for(let i=0;i<STEPS.length;i++){
+    const s=g.steps[STEPS[i].key]||{};
+    const done=s.completed;
+    if(!done){activeStep=i;break;}
+    if(i===STEPS.length-1&&done)activeStep=STEPS.length-1;
+  }
+  bar.innerHTML=STEPS.map((s,i)=>{
+    const stepData=g.steps[s.key]||{};
+    const cls=stepData.completed?'done':(i===activeStep?'active':'');
+    return `<div class="step-bar-item ${cls}" onclick="setActiveStep(${i})" title="${s.label}">${i+1}. ${s.label}</div>`;
+  }).join('');
+  renderStepContent(g,activeStep);
+}
+
+let _activeStepIdx=0;
+function setActiveStep(i){
+  _activeStepIdx=i;
+  const cu=state.currentUser;
+  const g=state.groups[cu.groupCode];
+  if(!g)return;
+  const bar=document.getElementById('abp-steps-bar');
+  bar.querySelectorAll('.step-bar-item').forEach((el,idx)=>{
+    const stepData=g.steps[STEPS[idx].key]||{};
+    el.className='step-bar-item'+(stepData.completed?' done':(idx===i?' active':''));
+  });
+  renderStepContent(g,i);
+}
+
+function renderStepContent(g,i){
+  const s=STEPS[i];
+  const stepData=g.steps[s.key]||{};
+  const isLead=g.members[0]===state.currentUser.code;
+  const content=document.getElementById('abp-step-content');
+  const prevDone=i===0||((g.steps[STEPS[i-1].key]||{}).completed);
+  let html=`<div style="margin-bottom:10px"><span style="font-weight:500">${s.label}</span> <span class="badge ${stepData.completed?'green':'gray'}" style="margin-left:6px">${stepData.completed?'Completado':'En progreso'}</span></div>`;
+  html+=`<p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem">${s.desc}</p>`;
+  if(!prevDone&&i>0){
+    html+=`<div class="msg warn"><i class="ti ti-lock" aria-hidden="true"></i> Completa el paso anterior para desbloquear este.</div>`;
+    content.innerHTML=html;return;
+  }
+  s.fields.forEach(f=>{
+    const val=stepData[f.k]||'';
+    html+=`<div style="margin-bottom:12px"><label>${f.l}</label>`;
+    if(f.type==='textarea')html+=`<textarea id="sf-${f.k}" ${stepData.completed?'disabled':''}>${esc(val)}</textarea>`;
+    else html+=`<input type="text" id="sf-${f.k}" value="${esc(val)}" ${stepData.completed?'disabled':''}>`;
+    html+=`</div>`;
+  });
+  if(!stepData.completed){
+    html+=`<div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn primary" onclick="saveStep('${g.code}','${s.key}',false)"><i class="ti ti-device-floppy" aria-hidden="true"></i> Guardar borrador</button>
+      <button class="btn" style="border-color:var(--color-border-success);color:var(--color-text-success)" onclick="saveStep('${g.code}','${s.key}',true)"><i class="ti ti-check" aria-hidden="true"></i> Marcar como completado</button>
+    </div>`;
+  } else {
+    html+=`<div class="msg success"><i class="ti ti-check" aria-hidden="true"></i> Paso completado y guardado.</div>`;
+    if(i<STEPS.length-1)html+=`<button class="btn primary" style="margin-top:8px" onclick="setActiveStep(${i+1})">Siguiente paso <i class="ti ti-arrow-right"></i></button>`;
+  }
+  content.innerHTML=html;
+}
+
+function saveStep(groupCode,stepKey,complete){
+  const g=state.groups[groupCode];if(!g)return;
+  if(!g.steps[stepKey])g.steps[stepKey]={};
+  const s=STEPS.find(x=>x.key===stepKey);
+  s.fields.forEach(f=>{
+    const el=document.getElementById('sf-'+f.k);
+    if(el)g.steps[stepKey][f.k]=el.value;
+  });
+  if(complete){
+    const allFilled=s.fields.every(f=>(g.steps[stepKey][f.k]||'').trim().length>0);
+    if(!allFilled){alert('Completa todos los campos antes de marcar como listo.');return;}
+    g.steps[stepKey].completed=true;
+  }
+  save();
+  renderGroupView(g);
+  const bar=document.getElementById('abp-steps-bar');
+  bar.querySelectorAll('.step-bar-item').forEach((el,idx)=>{
+    const sd=g.steps[STEPS[idx].key]||{};
+    const nextIdx=complete?STEPS.findIndex(x=>x.key===stepKey)+1:_activeStepIdx;
+    el.className='step-bar-item'+(sd.completed?' done':(idx===Math.min(nextIdx,STEPS.length-1)?' active':''));
+  });
+  if(complete){
+    const ni=STEPS.findIndex(x=>x.key===stepKey)+1;
+    renderStepContent(g,Math.min(ni,STEPS.length-1));
+  }
+}
+
+function renderTeacher(){
+  const groups=Object.values(state.groups);
+  const t=document.getElementById('t-stats');
+  t.textContent=`${groups.length} grupo(s) · ${Object.keys(state.studentMap).length} estudiante(s)`;
+  const sc=document.getElementById('t-summary-cards');
+  const total=groups.length;
+  const active=groups.filter(g=>Object.values(g.steps).some(s=>s.completed)).length;
+  const finished=groups.filter(g=>(g.steps['final']||{}).completed).length;
+  sc.innerHTML=`
+    <div class="card"><p style="font-size:12px;color:var(--color-text-secondary)">Total grupos</p><p style="font-size:24px;font-weight:500">${total}</p></div>
+    <div class="card"><p style="font-size:12px;color:var(--color-text-secondary)">En progreso</p><p style="font-size:24px;font-weight:500;color:#185FA5">${active}</p></div>
+    <div class="card"><p style="font-size:12px;color:var(--color-text-secondary)">Finalizados</p><p style="font-size:24px;font-weight:500;color:#1D9E75">${finished}</p></div>
+  `;
+  const gl=document.getElementById('t-groups-list');
+  if(!groups.length){gl.innerHTML='<p style="color:var(--color-text-secondary);font-size:14px">Aún no hay grupos creados.</p>';return;}
+  gl.innerHTML=groups.map(g=>{
+    const doneCount=STEPS.filter(s=>(g.steps[s.key]||{}).completed).length;
+    const pct=Math.round(doneCount/STEPS.length*100);
+    const members=g.members.map(code=>state.studentMap[code]||code).join(', ');
+    const stepsHtml=STEPS.map(s=>{
+      const sd=g.steps[s.key]||{};
+      const cls=sd.completed?'green':'gray';
+      return `<span class="badge ${cls}" style="font-size:11px;margin:2px">${s.label}</span>`;
+    }).join('');
+    return `<div class="card" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+        <div>
+          <p style="font-weight:500">${esc(g.name)} <span class="badge gray" style="font-size:11px">${g.code}</span></p>
+          <p style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">${esc(g.topic)}</p>
+        </div>
+        <span style="font-size:13px;font-weight:500;color:${pct===100?'#1D9E75':'var(--color-text-secondary)'}">${pct}%</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+      <p style="font-size:12px;color:var(--color-text-secondary);margin-top:8px"><i class="ti ti-users" aria-hidden="true"></i> ${esc(members)}</p>
+      <div style="margin-top:8px">${stepsHtml}</div>
+      <button class="btn sm" style="margin-top:10px" onclick="expandGroup('${g.code}')"><i class="ti ti-eye" aria-hidden="true"></i> Ver contenido</button>
+    </div>`;
+  }).join('');
+}
+
+function expandGroup(code){
+  const g=state.groups[code];
+  if(!g)return;
+  let html=`<div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;margin-top:8px" id="expand-${code}">`;
+  STEPS.forEach(s=>{
+    const sd=g.steps[s.key]||{};
+    html+=`<div style="margin-bottom:12px"><p style="font-weight:500;font-size:13px;margin-bottom:4px">${s.label} <span class="badge ${sd.completed?'green':'gray'}" style="font-size:11px">${sd.completed?'Completado':'Pendiente'}</span></p>`;
+    s.fields.forEach(f=>{
+      const val=sd[f.k]||'—';
+      html+=`<p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:2px">${f.l}:</p><p style="font-size:13px;margin-bottom:6px;white-space:pre-wrap">${esc(val)}</p>`;
+    });
+    html+=`</div>`;
+  });
+  html+=`</div>`;
+  const existing=document.getElementById('expand-'+code);
+  if(existing){existing.remove();return;}
+  const cards=document.querySelectorAll('#t-groups-list .card');
+  cards.forEach(c=>{
+    if(c.innerHTML.includes(`'${code}'`)){c.insertAdjacentHTML('beforeend',html);}
+  });
+}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+</script>
